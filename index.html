@@ -110,7 +110,7 @@ async function autoCaptureUnknownFrame(video){
  const now=Date.now(),roi=getBasketROI(video);if(now-lastUnknownCapture<5000)return;
  const sample=document.createElement('canvas');sample.width=32;sample.height=32;const sg=sample.getContext('2d',{willReadFrequently:true});sg.drawImage(video,roi.x,roi.y,roi.w,roi.h,0,0,32,32);const pixels=sg.getImageData(0,0,32,32).data;
  let diff=0;if(previousSceneSample){for(let i=0;i<pixels.length;i+=4)diff+=(Math.abs(pixels[i]-previousSceneSample[i])+Math.abs(pixels[i+1]-previousSceneSample[i+1])+Math.abs(pixels[i+2]-previousSceneSample[i+2]))/3;diff/=32*32;}
- if(diff>16){motionFrames++;lastMotionAt=now}else if(now-lastMotionAt>1200&&motionFrames>=2){
+ if(diff>16){motionFrames++;lastMotionAt=now}else if(now-lastMotionAt>1200&&motionFrames>=1){
   let novelty=999;if(lastSavedRoiSample){novelty=0;for(let i=0;i<pixels.length;i+=4)novelty+=(Math.abs(pixels[i]-lastSavedRoiSample[i])+Math.abs(pixels[i+1]-lastSavedRoiSample[i+1])+Math.abs(pixels[i+2]-lastSavedRoiSample[i+2]))/3;novelty/=32*32;}
   if(novelty>7){const full=document.createElement('canvas');full.width=roi.w;full.height=roi.h;full.getContext('2d').drawImage(video,roi.x,roi.y,roi.w,roi.h,0,0,roi.w,roi.h);const blob=await new Promise(resolve=>full.toBlob(resolve,'image/jpeg',.92));if(blob){await dbRequest('readwrite',st=>st.add({label:'NEW_PRODUCT_REVIEW',status:'pending',kind:'basket-roi',score:0,createdAt:new Date().toISOString(),blob}));lastUnknownCapture=now;lastSavedRoiSample=new Uint8ClampedArray(pixels);$('autoLearnStatus').textContent='เก็บภาพเฉพาะกรอบตะกร้าแล้ว · รอตรวจสอบ';await renderDataset()}}
   motionFrames=0;
