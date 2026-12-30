@@ -48,7 +48,7 @@ let burstTimer=null,burstRemaining=0;
 $('captureBurst').onclick=async()=>{if(!stream||!$('video').videoWidth){$('captureStatus').textContent='กรุณาเปิดกล้องก่อน';return}if(burstTimer)clearInterval(burstTimer);burstRemaining=10;try{await captureToDatabase();burstRemaining--;await renderDataset();burstTimer=setInterval(async()=>{if(burstRemaining<=0){clearInterval(burstTimer);burstTimer=null;$('captureStatus').textContent='ถ่ายครบ 10 ภาพและเก็บไว้ในคลังแล้ว';return}try{await captureToDatabase();burstRemaining--;await renderDataset();$('captureStatus').textContent='บันทึกแล้ว '+(10-burstRemaining)+'/10 ภาพ'}catch(e){clearInterval(burstTimer);burstTimer=null;$('captureStatus').textContent='บันทึกชุดภาพไม่สำเร็จ: '+e.message}},1200)}catch(e){$('captureStatus').textContent='บันทึกไม่สำเร็จ: '+e.message}};
 
 // Browser-side ONNX inference. The user selects best.onnx locally; the model is not uploaded.
-let aiSession=null, aiTimer=null, aiBusy=false, autoLearnEnabled=false, lastAutoLearnSave=0;
+let aiSession=null, aiTimer=null, aiBusy=false, autoLearnEnabled=false, lastAutoLearnSave=0, lastUnknownCapture=0, previousSceneSample=null;
 const AI_SIZE=640, AI_NAMES=['P001 — ถุงตราหมากฮอส','P002 — ถุงตรานกแก้ว'];
 $('loadModel').onclick=async()=>{
   const file=$('modelFile').files[0];
@@ -92,11 +92,19 @@ async function runAIDetection(){
   const counts=[0,0];
   confirmed.forEach(d=>{counts[d.cls]++;const x=d.x1*sx,y=d.y1*sy,bw=(d.x2-d.x1)*sx,bh=(d.y2-d.y1)*sy,label=(AI_NAMES[d.cls]||'คลาส '+d.cls)+' '+Math.round(d.score*100)+'%';g.strokeStyle=d.cls===0?'#29d17d':'#ffb020';g.fillStyle=g.strokeStyle;g.strokeRect(x,y,bw,bh);const tw=g.measureText(label).width+12*devicePixelRatio,th=22*devicePixelRatio,ly=Math.max(0,y-th);g.fillRect(x,ly,tw,th);g.fillStyle='#101827';g.fillText(label,x+6*devicePixelRatio,ly+16*devicePixelRatio)});
   $('aiCounts').textContent='ยืนยันได้ '+confirmed.length+' ชิ้น · รอตรวจสอบ '+uncertain.length+' ภาพ · หมากฮอส '+counts[0]+' · นกแก้ว '+counts[1];
-  if(autoLearnEnabled&&uncertain.length)await autoSaveUncertain(v,uncertain[0]);
+  if(autoLearnEnabled){await autoCaptureUnknownFrame(v);if(uncertain.length)await autoSaveUncertain(v,uncertain[0]);}
   $('aiStatus').textContent='กำลังตรวจจับจากภาพกล้องสด';
  }catch(e){$('aiStatus').textContent='ตรวจจับไม่สำเร็จ: '+e.message;stopAI()}finally{aiBusy=false}
 }
 
+async function autoCaptureUnknownFrame(video){
+ const now=Date.now();if(now-lastUnknownCapture<8000)return; 
+ const sample=document.createElement('canvas');sample.width=32;sample.height=32;const sg=sample.getContext('2d',{willReadFrequently:true});sg.drawImage(video,0,0,32,32);const pixels=sg.getImageData(0,0,32,32).data;
+ if(previousSceneSample){let diff=0;for(let i=0;i<pixels.length;i+=4)diff+=(Math.abs(pixels[i]-previousSceneSample[i])+Math.abs(pixels[i+1]-previousSceneSample[i+1])+Math.abs(pixels[i+2]-previousSceneSample[i+2]))/3;diff/=32*32;
+  if(diff>24){const full=document.createElement('canvas');full.width=video.videoWidth;full.height=video.videoHeight;full.getContext('2d').drawImage(video,0,0);const blob=await new Promise(resolve=>full.toBlob(resolve,'image/jpeg',.9));if(blob){await dbRequest('readwrite',st=>st.add({label:'NEW_PRODUCT_REVIEW',status:'pending',kind:'unknown-frame',score:0,createdAt:new Date().toISOString(),blob}));lastUnknownCapture=now;$('autoLearnStatus').textContent='พบการเปลี่ยนแปลงในภาพและเก็บภาพทั้งเฟรมไว้ตรวจสอบแล้ว';await renderDataset()}}
+ }
+ previousSceneSample=pixels;
+}
 async function autoSaveUncertain(video,d){
  const now=Date.now();if(now-lastAutoLearnSave<5000)return;lastAutoLearnSave=now;
  const x=Math.max(0,Math.floor(d.x1)),y=Math.max(0,Math.floor(d.y1)),w=Math.max(1,Math.ceil(d.x2-d.x1)),h=Math.max(1,Math.ceil(d.y2-d.y1));
@@ -109,8 +117,9 @@ async function autoSaveUncertain(video,d){
 }
 async function renderReviewQueue(){
  const items=(await getDatasetImages()).filter(x=>x.status==='pending');
- $('reviewList').innerHTML=items.length?'<b>รอตรวจสอบ '+items.length+' ภาพ</b>'+items.slice(-12).reverse().map(x=>'<div class="item" style="display:block"><img src="'+URL.createObjectURL(x.blob)+'" style="width:100%;max-width:180px;border-radius:8px;display:block;margin:6px 0"><div class="muted">ความมั่นใจเดิม '+Math.round((x.score||0)*100)+'%</div><div class="actions"><button data-review="'+x.id+'" data-label="P001_ถุงหูหิ้วตราหมากฮอส ขนาด 6 × 14 นิ้ว">P001</button><button data-review="'+x.id+'" data-label="P002_ถุงหูหิ้วตรานกแก้ว ขนาด 6 × 11 นิ้ว (500 กรัม)">P002</button><button class="stop" data-ignore="'+x.id+'">ไม่ใช่สินค้า</button></div></div>').join(''):'ไม่มีภาพรอตรวจสอบ';
+ $('reviewList').innerHTML=items.length?'<b>รอตรวจสอบ '+items.length+' ภาพ</b>'+items.slice(-12).reverse().map(x=>'<div class="item" style="display:block"><img src="'+URL.createObjectURL(x.blob)+'" style="width:100%;max-width:220px;border-radius:8px;display:block;margin:6px 0"><div class="muted">'+(x.kind==='unknown-frame'?'ภาพสินค้า/วัตถุใหม่ที่ AI ยังไม่รู้จัก':'ภาพที่ AI ตรวจจับได้แต่ไม่มั่นใจ')+' · ความมั่นใจ '+Math.round((x.score||0)*100)+'%</div><div class="actions"><button data-review="'+x.id+'" data-label="P001_ถุงหูหิ้วตราหมากฮอส ขนาด 6 × 14 นิ้ว">P001</button><button data-review="'+x.id+'" data-label="P002_ถุงหูหิ้วตรานกแก้ว ขนาด 6 × 11 นิ้ว (500 กรัม)">P002</button></div><div class="row"><input id="new-label-'+x.id+'" placeholder="ชื่อสินค้าใหม่ เช่น น้ำตาลทราย"><button data-new-review="'+x.id+'">บันทึกชื่อ</button></div><button class="stop" data-ignore="'+x.id+'">ไม่ใช่สินค้า / ลบภาพ</button></div>').join(''):'ไม่มีภาพรอตรวจสอบ';
  document.querySelectorAll('[data-review]').forEach(b=>b.onclick=async()=>{const all=await getDatasetImages(),item=all.find(x=>x.id===+b.dataset.review);if(!item)return;item.label=b.dataset.label;item.status='approved';await dbRequest('readwrite',st=>st.put(item));await renderDataset()});
+ document.querySelectorAll('[data-new-review]').forEach(b=>b.onclick=async()=>{const name=$('new-label-'+b.dataset.newReview).value.trim();if(!name){alert('กรุณาใส่ชื่อสินค้า');return}const all=await getDatasetImages(),item=all.find(x=>x.id===+b.dataset.newReview);if(!item)return;item.label='NEW_'+name;item.status='approved';await dbRequest('readwrite',st=>st.put(item));await renderDataset()});
  document.querySelectorAll('[data-ignore]').forEach(b=>b.onclick=async()=>{await dbRequest('readwrite',st=>st.delete(+b.dataset.ignore));await renderDataset()});
 }
 $('toggleAutoLearn').onclick=()=>{autoLearnEnabled=!autoLearnEnabled;$('toggleAutoLearn').textContent=autoLearnEnabled?'ปิดเก็บภาพไม่มั่นใจอัตโนมัติ':'เปิดเก็บภาพไม่มั่นใจอัตโนมัติ';$('autoLearnStatus').textContent=autoLearnEnabled?'เปิดแล้ว · ต้องเริ่ม AI และเปิดกล้องไว้':'ปิดอยู่'};
