@@ -46,4 +46,5 @@ $('exportDataset').onclick=async()=>{try{const items=await getDatasetImages();if
 let burstTimer=null,burstRemaining=0;
 $('captureBurst').onclick=async()=>{if(!stream||!$('video').videoWidth){$('captureStatus').textContent='กรุณาเปิดกล้องก่อน';return}if(burstTimer)clearInterval(burstTimer);burstRemaining=10;try{await captureToDatabase();burstRemaining--;await renderDataset();burstTimer=setInterval(async()=>{if(burstRemaining<=0){clearInterval(burstTimer);burstTimer=null;$('captureStatus').textContent='ถ่ายครบ 10 ภาพและเก็บไว้ในคลังแล้ว';return}try{await captureToDatabase();burstRemaining--;await renderDataset();$('captureStatus').textContent='บันทึกแล้ว '+(10-burstRemaining)+'/10 ภาพ'}catch(e){clearInterval(burstTimer);burstTimer=null;$('captureStatus').textContent='บันทึกชุดภาพไม่สำเร็จ: '+e.message}},1200)}catch(e){$('captureStatus').textContent='บันทึกไม่สำเร็จ: '+e.message}};
 render();
+renderDataset(); // โหลดภาพที่บันทึกไว้ทุกครั้งเมื่อเปิดหน้าเว็บ
 </script></body></html>
