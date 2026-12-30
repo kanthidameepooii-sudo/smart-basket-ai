@@ -3,90 +3,47 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Smart Basket AI | ระบบตรวจสอบการจัดสินค้า</title>
-<style>
-:root{font-family:system-ui,-apple-system,sans-serif;color:#172033;background:#edf2f9}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1050px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:850;font-size:24px;color:#173b70}.tag{background:#e2edff;color:#2455a0;padding:7px 12px;border-radius:30px;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}.card{background:white;border:1px solid #e5eaf2;border-radius:18px;padding:18px;box-shadow:0 8px 25px #1b37600b;min-width:0}.card h2{font-size:19px;margin:0 0 5px}.main-card{grid-column:1/-1}.step-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}.step-no{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:50%;background:#2463d4;color:white;font-weight:800}.step-heading p{margin:3px 0 0}.field-label{display:block;font-size:14px;font-weight:700;color:#52627a;margin:12px 0 5px}.camera-actions button{min-width:100px}.settings{border:1px solid #e3e9f2;border-radius:12px;padding:12px;margin-top:12px;background:#fbfcff}.settings summary{font-weight:750;cursor:pointer;color:#25456f}.settings[open] summary{margin-bottom:10px}.roi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.roi-grid input{margin-bottom:0}.soft-rule{border:0;border-top:1px solid #e8edf4;margin:18px 0}.app-layout .status{line-height:1.5}.video{background:#101827;border-radius:14px;aspect-ratio:16/10;overflow:hidden;color:white;position:relative;isolation:isolate}.video video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;margin:0;z-index:1}.video #aiOverlay{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;z-index:3}.video #cameraText{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;background:#e8eef8;color:#20324d}button.primary{background:#2463d4;color:white}button.stop{background:#fee8e8;color:#a32929}input,select{width:100%;padding:11px;border:1px solid #d8dfeb;border-radius:10px;margin:5px 0 10px;font:inherit}.row{display:grid;grid-template-columns:1fr 95px;gap:8px}.hint{font-size:13px;color:#66748a;line-height:1.55}.status{padding:11px;border-radius:10px;background:#f1f5fb;margin-top:10px;font-size:14px}.item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf0f5;padding:10px 0;gap:8px}.pill{font-size:12px;padding:4px 8px;border-radius:20px;background:#e7f7ee;color:#187342}.warn{background:#fff5df;color:#875b00}.bad{background:#ffe9e9;color:#a32929}.muted{color:#7b8798;font-size:12px}@media(max-width:760px){.grid{grid-template-columns:1fr}.main-card{grid-column:auto}.wrap{padding:12px}.card{padding:14px;border-radius:15px}.brand{font-size:22px}.video{aspect-ratio:4/3}.actions button{flex:1 1 auto}.camera-actions button{min-width:0}.row{grid-template-columns:minmax(0,1fr) 92px}}
-
-/* Mobile-first visual redesign */
-body{background:linear-gradient(180deg,#eaf1fc 0,#f5f7fb 240px,#f5f7fb 100%)}
-.wrap{max-width:760px;padding:18px 14px 44px}
-.top{display:block;background:linear-gradient(125deg,#12366b,#2463d4);color:#fff;padding:22px 20px;border-radius:22px;box-shadow:0 12px 28px #163f7a26}
-.brand{font-size:25px;color:#fff;letter-spacing:-.4px}.tag{display:inline-block;margin-top:12px;background:#ffffff20;color:#eaf2ff;padding:7px 12px;font-size:13px}
-.wrap>p.hint{background:#fff;border:1px solid #e2e9f3;border-radius:14px;padding:13px 15px;margin:12px 0;color:#53647c;font-size:14px}
-.grid{display:flex;flex-direction:column;gap:14px;margin-top:14px}
-.card{border:1px solid #e2e9f3;border-radius:20px;padding:17px;background:#fff;box-shadow:0 5px 18px #1c3d6710}
-.main-card{order:0}.grid>.card:nth-child(2){order:1}.grid>.card:nth-child(3){order:2}.grid>.card:nth-child(4){order:3}
-.step-heading{align-items:center;margin-bottom:14px}.step-no{flex-basis:38px;height:38px;border-radius:13px;background:#e7efff;color:#1f5fc5;font-size:17px}.step-heading h2{font-size:20px;color:#172b4d}.step-heading p{font-size:13px}
-.video{aspect-ratio:4/3;border-radius:16px;background:#101827;margin-bottom:12px;box-shadow:inset 0 0 0 1px #ffffff18}
-.camera-actions{display:grid;grid-template-columns:1fr 1fr 1fr}.actions{gap:8px}.actions button{min-height:46px;border-radius:13px;font-size:14px}.actions button.primary{background:#2463d4;box-shadow:0 4px 10px #2463d433}.actions button.stop{background:#fff0f0;color:#b33b3b}
-.status{border-radius:12px;background:#f1f5fb;color:#3c506c;padding:12px 13px}.field-label{font-size:13px;margin-top:13px}input,select{border-radius:12px;background:#fbfcff;border-color:#dce5f1;padding:12px;font-size:15px}
-.settings{background:#f8faff;border-color:#e2e9f3;border-radius:14px;padding:13px}.settings summary{font-size:14px;padding:2px 0}.settings[open] summary{margin-bottom:12px}
-#aiStatus,#aiCounts{font-size:13px}.main-card>.settings[open]{background:#f4f7fc}
-.grid>.card:nth-child(2),.grid>.card:nth-child(3){border-left:4px solid #d8e6ff}
-.advanced{border:0;background:#f7f8fa}.advanced summary{color:#718096}
-@media(min-width:761px){.wrap{max-width:920px}.grid{display:grid;grid-template-columns:1fr 1fr}.main-card{grid-column:1/-1}.camera-actions{display:flex}.camera-actions button{flex:1}}
-</style></head>
+<style>:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;color:#17243a;background:#f3f6fb}*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#e9f0fb 0,#f4f6fa 260px)}.wrap{max-width:760px;margin:auto;padding:18px 14px 48px}.top{background:linear-gradient(120deg,#15396f,#2869d8);color:#fff;border-radius:22px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 26px #17477d22}.brand{font-size:25px;font-weight:850;letter-spacing:-.4px}.tag{font-size:12px;color:#e3edff;margin-top:5px}.top-note{font-size:12px;color:#dce9ff;text-align:right}.grid{display:flex;flex-direction:column;gap:14px;margin-top:14px}.card{background:#fff;border:1px solid #e1e8f2;border-radius:19px;padding:16px;box-shadow:0 5px 18px #193b6710;min-width:0}.main-card{border-top:4px solid #2d6bd2}.order-card{border-top:4px solid #20a47b}.training-card{padding:0;background:#f8faff}.section-head{display:flex;align-items:center;gap:11px;margin-bottom:13px}.step-no{width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:#e8f0ff;color:#225fc1;display:grid;place-items:center;font-size:17px;font-weight:850}.section-head h2{font-size:19px;margin:0;color:#1c3152}.hint{font-size:13px;color:#718096;line-height:1.5;margin:3px 0 0}.video{background:#101827;border-radius:15px;aspect-ratio:4/3;overflow:hidden;color:#fff;position:relative;isolation:isolate}.video video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;z-index:1}.video #aiOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.video #cameraText{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:80%;font-size:14px;color:#d5dfef}.field-label{display:block;font-size:13px;font-weight:700;color:#52627a;margin:12px 0 5px}input,select{width:100%;padding:12px;border:1px solid #d9e2ef;border-radius:11px;margin:5px 0 10px;font:inherit;background:#fbfcff;color:#182943}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button{border:0;border-radius:12px;padding:12px 14px;min-height:44px;font:inherit;font-size:14px;font-weight:750;cursor:pointer;background:#e9eff8;color:#233958}button.primary{background:#2463d4;color:white}button.stop{background:#fff0f0;color:#b23c3c}.actions button{flex:1}.status{padding:11px 12px;border-radius:11px;background:#f1f5fb;margin-top:9px;font-size:13px;line-height:1.5;color:#40536e}.ai-summary{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#f0f6ff;border:1px solid #e0eaff;border-radius:13px;padding:12px;margin-top:12px;font-size:13px}.ai-summary>div:first-child{display:flex;flex-direction:column;gap:3px}.ai-summary small{font-size:12px;color:#687b96}.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8d9bb0;margin-right:5px}.ai-actions{margin-top:9px}.settings{border:1px solid #e2e9f3;border-radius:12px;padding:12px;margin-top:10px;background:#f9fbff}.settings summary{font-weight:750;cursor:pointer;color:#2d4c78;font-size:13px;list-style:none}.settings summary::-webkit-details-marker{display:none}.settings summary:after{content:'＋';float:right;color:#5275a7}.settings[open] summary:after{content:'−'}.settings[open] summary{margin-bottom:10px}.roi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.roi-grid input{margin-bottom:0}.order-card #orderList .row{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:10px;align-items:center;border-bottom:1px solid #edf1f6;padding:7px 0}.order-card #orderList .row>div{font-size:14px;color:#30445f}.order-card #orderList input{margin:0}.order-card #result{font-weight:650}.training-settings{border:0;background:transparent;padding:16px;margin:0}.training-settings summary{font-size:14px;color:#667891}.soft-rule{border:0;border-top:1px solid #e7edf5;margin:18px 0}.item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf0f5;padding:10px 0;gap:8px}.pill{font-size:12px;padding:4px 8px;border-radius:20px;background:#e7f7ee;color:#187342}.warn{background:#fff5df;color:#875b00}.bad{background:#ffe9e9;color:#a32929}.muted{color:#7b8798;font-size:12px;line-height:1.5}.row{display:grid;grid-template-columns:1fr 110px;gap:8px}.record-wrap{display:flex;align-items:end}.record-wrap button{width:100%;margin-bottom:10px}@media(min-width:761px){.wrap{max-width:920px}.grid{display:grid;grid-template-columns:1.15fr .85fr}.main-card{grid-row:span 2}.training-card{grid-column:1/-1}.top{padding:22px 24px}}@media(max-width:420px){.top{padding:16px}.brand{font-size:22px}.top-note{max-width:105px;font-size:11px}.card{padding:13px}.camera-actions{display:grid;grid-template-columns:1fr 1fr}.camera-actions #refreshCameras{grid-column:1/-1}.ai-summary{align-items:flex-start;flex-direction:column}.actions button{min-width:0}}</style></head>
 <body><main class="wrap">
-<header class="top"><div class="brand">🧺 Smart Basket AI</div><span class="tag">ระบบช่วยตรวจสอบการจัดสินค้า</span></header>
-<p class="hint">ใช้งานตามลำดับ 1 เปิดกล้อง  2 เก็บภาพสินค้า  3 ตรวจสอบออเดอร์</p>
+<header class="top">
+ <div class="top-brand"><div class="brand">🧺 Smart Basket</div><div class="tag">ระบบช่วยตรวจสอบการจัดสินค้า</div></div>
+ <div class="top-note">ใช้งานหน้าร้าน · ทำตาม 2 ขั้นตอนหลัก</div>
+</header>
 <section class="grid app-layout">
-<div class="card main-card">
- <div class="step-heading"><span class="step-no">1</span><div><h2>เปิดกล้องดูตะกร้า</h2><p class="hint">เปิดกล้องก่อน แล้วจัดกรอบสีฟ้าให้ครอบพื้นที่ตะกร้า</p></div></div>
- <div class="video"><video id="video" autoplay muted playsinline></video><canvas id="aiOverlay"></canvas><span id="cameraText">กดปุ่ม “เปิดกล้อง” เพื่อเริ่มต้น</span></div>
- <label class="field-label" for="cameraSelect">กล้องที่ต้องการใช้</label>
- <select id="cameraSelect"><option value="">กล้องหลัง / กล้องเริ่มต้น</option></select>
- <div class="actions camera-actions"><button class="primary" id="start">เปิดกล้อง</button><button id="refreshCameras">ค้นหากล้อง</button><button class="stop" id="stop">ปิดกล้อง</button></div>
- <div class="status" id="cameraStatus">ขั้นแรก: กดเปิดกล้องและอนุญาตสิทธิ์การใช้งาน</div>
- <details class="settings">
-  <summary>ตั้งค่ากรอบพื้นที่ตะกร้า</summary>
-  <p class="hint">ปรับตัวเลขจนกรอบสีฟ้าครอบบริเวณที่วางสินค้า</p>
-  <div class="roi-grid"><label class="field-label">ซ้าย (%)<input id="roiX" type="number" min="0" max="95" value="15"></label><label class="field-label">บน (%)<input id="roiY" type="number" min="0" max="95" value="10"></label><label class="field-label">กว้าง (%)<input id="roiW" type="number" min="5" max="100" value="70"></label><label class="field-label">สูง (%)<input id="roiH" type="number" min="5" max="100" value="80"></label></div>
- </details>
- <details class="settings" open>
-  <summary>ตั้งค่า AI ตรวจจับสินค้า</summary>
-  <p class="hint">เลือกไฟล์ <b>best.onnx</b> จากเครื่อง แล้วกดโหลดโมเดล</p>
-  <input id="modelFile" type="file" accept=".onnx,application/octet-stream">
-  <div class="actions"><button class="primary" id="loadModel">โหลดโมเดล AI</button><button id="startAI">เริ่มตรวจจับ</button><button class="stop" id="stopAI">หยุด AI</button></div>
-  <div class="status" id="aiStatus">ยังไม่ได้โหลดโมเดล</div><div class="status" id="aiCounts">ยังไม่มีผลตรวจจับ</div>
- </details>
-</div>
-<div class="card">
- <div class="step-heading"><span class="step-no">2</span><div><h2>เก็บภาพสินค้าใหม่</h2><p class="hint">บันทึกภาพไว้ในเครื่อง เพื่อนำไปตรวจสอบและเตรียมฝึก AI</p></div></div>
- <label class="field-label" for="datasetProduct">เลือกชื่อสินค้าที่กำลังถ่าย</label>
- <select id="datasetProduct"><option value="P001_ถุงหูหิ้วตราหมากฮอส ขนาด 6 × 14 นิ้ว">P001 — ถุงหูหิ้วตราหมากฮอส ขนาด 6 × 14 นิ้ว</option><option value="P002_ถุงหูหิ้วตรานกแก้ว ขนาด 6 × 11 นิ้ว (500 กรัม)">P002 — ถุงหูหิ้วตรานกแก้ว ขนาด 6 × 11 นิ้ว (500 กรัม)</option></select>
- <div class="actions"><button class="primary" id="capture">ถ่าย 1 ภาพ</button><button id="captureBurst">ถ่ายต่อเนื่อง 10 ภาพ</button></div>
- <div id="captureStatus" class="status">เปิดกล้องก่อน แล้วจึงถ่ายภาพสินค้าได้</div>
- <div class="status" id="datasetStats">กำลังโหลดคลังภาพ...</div>
- <details class="settings">
-  <summary>เก็บภาพที่ AI ยังไม่รู้จักอัตโนมัติ</summary>
-  <p class="hint">เปิดฟังก์ชันนี้เมื่อกล้องและ AI กำลังทำงาน ระบบจะเก็บภาพในกรอบสีฟ้าที่มีการเปลี่ยนแปลงไว้ให้ตรวจสอบ</p>
-  <button id="toggleAutoLearn">เริ่มเก็บภาพอัตโนมัติ</button><div id="autoLearnStatus" class="status">ปิดอยู่</div>
-  <div id="reviewList" style="margin-top:10px"></div>
- </details>
- <details class="settings">
-  <summary>คลังภาพที่บันทึกไว้และส่งออก</summary>
-  <div class="actions"><button id="refreshDataset">รีเฟรชคลังภาพ</button><button class="primary" id="exportDataset">ส่งออกภาพทั้งหมดเป็นชุด</button><button class="stop" id="clearDataset">ลบภาพทั้งหมด</button></div>
-  <div id="datasetList" class="hint" style="margin-top:10px;max-height:240px;overflow:auto"></div>
-  <p class="muted">ภาพเก็บในเบราว์เซอร์บนอุปกรณ์นี้ ไม่ได้อัปโหลดขึ้นอินเทอร์เน็ต</p>
- </details>
-</div>
-<div class="card">
- <div class="step-heading"><span class="step-no">3</span><div><h2>ตรวจสอบออเดอร์</h2><p class="hint">กรอกจำนวนที่ลูกค้าสั่ง แล้วเปรียบเทียบกับจำนวนสินค้าที่พบ</p></div></div>
- <label class="field-label" for="orderName">ชื่อลูกค้า / เลขออเดอร์</label><input id="orderName" placeholder="เช่น ออเดอร์ 001">
- <div id="orderList"></div>
- <div class="actions"><button class="primary" id="check">ตรวจสอบรายการ</button><button id="clear">ล้างออเดอร์</button></div>
- <div id="result" class="status">กรอกจำนวนสินค้าในออเดอร์เพื่อเริ่มตรวจสอบ</div>
-</div>
-<div class="card">
- <details class="settings advanced">
-  <summary>เครื่องมือเพิ่มเติม (สำหรับตั้งค่าคลังสินค้าและทดสอบ)</summary>
-  <h2>คลังสินค้า</h2><label class="field-label" for="productName">ชื่อสินค้า</label><input id="productName" placeholder="เช่น นมรสจืด แบรนด์ / ขนาด">
-  <div class="actions"><button class="primary" id="addProduct">เพิ่มสินค้าเข้าคลัง</button></div><div id="products"></div>
-  <hr class="soft-rule">
-  <h2>บันทึกสินค้าที่หยิบใส่ตะกร้า (โหมดทดสอบ)</h2><label class="field-label" for="detected">เลือกสินค้าที่ตรวจพบ</label><select id="detected"></select>
-  <div class="row"><div><label class="field-label" for="foundQty">จำนวนที่พบ</label><input id="foundQty" type="number" min="1" value="1"></div><div style="display:flex;align-items:end"><button class="primary" id="record" style="width:100%;margin-bottom:10px">บันทึก</button></div></div>
-  <div id="foundList"></div><p class="muted">ส่วนนี้ใช้จำลองรายการที่ตรวจพบ ยังไม่ได้เชื่อมกับผล AI อัตโนมัติ</p>
- </details>
-</div>
+ <div class="card main-card">
+  <div class="section-head"><div class="step-no">1</div><div><h2>ตรวจดูสินค้าในตะกร้า</h2><p class="hint">เปิดกล้อง เล็งไปที่ตะกร้า แล้วเริ่ม AI ตรวจจับ</p></div></div>
+  <div class="video"><video id="video" autoplay muted playsinline></video><canvas id="aiOverlay"></canvas><span id="cameraText">ภาพจากกล้องจะแสดงตรงนี้</span></div>
+  <div class="camera-controls">
+   <label class="field-label" for="cameraSelect">เลือกกล้อง</label><select id="cameraSelect"><option value="">กล้องหลัง / กล้องเริ่มต้น</option></select>
+   <div class="actions camera-actions"><button class="primary" id="start">เปิดกล้อง</button><button id="refreshCameras">ค้นหากล้อง</button><button class="stop" id="stop">ปิดกล้อง</button></div>
+  </div>
+  <div class="status" id="cameraStatus">1) เปิดกล้องและอนุญาตสิทธิ์การใช้งาน</div>
+  <div class="ai-summary"><div><span class="live-dot"></span><b>ระบบ AI</b><small id="aiStatus">ยังไม่ได้โหลดโมเดล</small></div><div id="aiCounts">ยังไม่มีผลตรวจจับ</div></div>
+  <div class="actions ai-actions"><button class="primary" id="startAI">เริ่มตรวจจับสินค้า</button><button class="stop" id="stopAI">หยุด AI</button></div>
+  <details class="settings"><summary>ตั้งค่ากรอบพื้นที่ตะกร้า</summary><p class="hint">ปรับกรอบสีฟ้าให้ครอบเฉพาะบริเวณที่วางสินค้า</p><div class="roi-grid"><label class="field-label">ซ้าย (%)<input id="roiX" type="number" min="0" max="95" value="15"></label><label class="field-label">บน (%)<input id="roiY" type="number" min="0" max="95" value="10"></label><label class="field-label">กว้าง (%)<input id="roiW" type="number" min="5" max="100" value="70"></label><label class="field-label">สูง (%)<input id="roiH" type="number" min="5" max="100" value="80"></label></div></details>
+  <details class="settings"><summary>ตั้งค่าโมเดล AI (ต้องทำก่อนใช้ครั้งแรก)</summary><p class="hint">เลือกไฟล์ best.onnx ที่ดาวน์โหลดจาก Colab แล้วโหลดโมเดล</p><input id="modelFile" type="file" accept=".onnx,application/octet-stream"><button class="primary" id="loadModel">โหลดโมเดล AI</button></details>
+  <details class="settings"><summary>เก็บภาพสินค้าใหม่ที่ AI ยังไม่รู้จัก</summary><p class="hint">เปิดเมื่อเริ่ม AI แล้ว ระบบจะบันทึกภาพในกรอบสีฟ้าเพื่อรอตรวจสอบ</p><button id="toggleAutoLearn">เปิดเก็บภาพไม่มั่นใจอัตโนมัติ</button><div id="autoLearnStatus" class="status">ปิดอยู่</div><div id="reviewList" style="margin-top:10px"></div></details>
+ </div>
+ <div class="card order-card">
+  <div class="section-head"><div class="step-no">2</div><div><h2>ตรวจสอบรายการออเดอร์</h2><p class="hint">กรอกจำนวนตามที่ลูกค้าสั่ง แล้วตรวจสอบรายการ</p></div></div>
+  <label class="field-label" for="orderName">ชื่อลูกค้า / เลขออเดอร์</label><input id="orderName" placeholder="เช่น ออเดอร์ 001">
+  <div id="orderList"></div>
+  <div class="actions"><button class="primary" id="check">ตรวจสอบรายการ</button><button id="clear">ล้างรายการ</button></div>
+  <div id="result" class="status">กรอกจำนวนสินค้าเพื่อเริ่มตรวจสอบ</div>
+  <p class="muted">หมายเหตุ: การเทียบจำนวนออเดอร์ในหน้านี้ยังเป็นการกรอก/บันทึกผลทดสอบ ไม่ได้ดึงจำนวนจาก AI มาใส่อัตโนมัติ</p>
+ </div>
+ <div class="card training-card">
+  <details class="settings training-settings"><summary>เครื่องมือจัดการสินค้าและฝึก AI</summary>
+   <p class="hint">ส่วนนี้ใช้ตอนเพิ่มสินค้าใหม่หรือเก็บภาพสำหรับพัฒนาโมเดล ไม่จำเป็นต้องเปิดทุกครั้งที่ขาย</p>
+   <label class="field-label" for="datasetProduct">เลือกชื่อสินค้าที่กำลังถ่าย</label><select id="datasetProduct"><option value="P001_ถุงหูหิ้วตราหมากฮอส ขนาด 6 × 14 นิ้ว">P001 — ถุงหูหิ้วตราหมากฮอส ขนาด 6 × 14 นิ้ว</option><option value="P002_ถุงหูหิ้วตรานกแก้ว ขนาด 6 × 11 นิ้ว (500 กรัม)">P002 — ถุงหูหิ้วตรานกแก้ว ขนาด 6 × 11 นิ้ว (500 กรัม)</option></select>
+   <div class="actions"><button class="primary" id="capture">ถ่าย 1 ภาพ</button><button id="captureBurst">ถ่ายต่อเนื่อง 10 ภาพ</button></div>
+   <div id="captureStatus" class="status">เปิดกล้องก่อน แล้วจึงถ่ายภาพสินค้าได้</div><div id="datasetStats" class="status">กำลังโหลดคลังภาพ...</div>
+   <div class="actions"><button id="refreshDataset">รีเฟรชคลังภาพ</button><button class="primary" id="exportDataset">ส่งออกภาพทั้งหมด</button><button class="stop" id="clearDataset">ลบภาพทั้งหมด</button></div>
+   <div id="datasetList" class="hint" style="margin-top:10px;max-height:240px;overflow:auto"></div>
+   <hr class="soft-rule"><h2>คลังสินค้า</h2><label class="field-label" for="productName">ชื่อสินค้าใหม่</label><input id="productName" placeholder="เช่น นมรสจืด แบรนด์ / ขนาด"><button class="primary" id="addProduct">เพิ่มสินค้า</button><div id="products"></div>
+   <hr class="soft-rule"><h2>โหมดทดสอบการนับสินค้า</h2><label class="field-label" for="detected">สินค้า</label><select id="detected"></select><div class="row"><div><label class="field-label" for="foundQty">จำนวนที่พบ</label><input id="foundQty" type="number" min="1" value="1"></div><div class="record-wrap"><button class="primary" id="record">บันทึกจำนวน</button></div></div><div id="foundList"></div><p class="muted">ใช้จำลองจำนวนที่พบ ยังไม่ได้เชื่อมกับผล AI อัตโนมัติ</p>
+  </details>
+ </div>
 </section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
 <script>
